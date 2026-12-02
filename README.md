@@ -1,15 +1,14 @@
 # 🎵 Forma-T: Plataforma de Formación Musical
 
 [![Render](https://img.shields.io/badge/Render-frontend%20y%20API-46e3b7)](https://forma-t.onrender.com)
-[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ecf8e)](https://supabase.com)
 ![Laravel 12](https://img.shields.io/badge/Laravel-12-ff2d20)
 ![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777bb4)
 ![React 19](https://img.shields.io/badge/React-19-61dafb)
 ![Vite 7](https://img.shields.io/badge/Vite-7-646cff)
 ![Tailwind CSS 4](https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4)
-![PostgreSQL](https://img.shields.io/badge/Base%20de%20datos-PostgreSQL-4169e1)
+![SQLite](https://img.shields.io/badge/Base%20de%20datos-SQLite-003b57)
 
-> 🌐 [**Ver la demo**](https://forma-t.onrender.com): frontend y API (Docker) en Render, base de datos PostgreSQL en Supabase. Como la API está en un plan gratuito, el primer inicio de sesión puede tardar 1-2 minutos. Se puede entrar con los [usuarios de prueba](#-usuarios-de-prueba).
+> 🌐 [**Ver la demo**](https://forma-t.onrender.com): frontend y API (Docker) en Render, con la base de datos SQLite dentro del contenedor de la API. Como la API está en un plan gratuito, el primer inicio de sesión puede tardar 1-2 minutos. Se puede entrar con los [usuarios de prueba](#-usuarios-de-prueba). La demo se reinicia con los datos de ejemplo cada vez que la API arranca, así que los cambios que se hagan en ella no se conservan.
 
 ## 📋 Descripción del Proyecto
 Forma-T es una aplicación web completa diseñada para el aprendizaje musical autodidacta a través de vídeos de YouTube. La plataforma permite a los usuarios registrarse, visualizar el catálogo de cursos y solicitar matrícula a los cursos que les interesan, mientras que un administrador gestiona usuarios, cursos y aprueba o rechaza esas solicitudes.
@@ -27,10 +26,10 @@ Forma-T es una aplicación web completa diseñada para el aprendizaje musical au
 
 ## 🛠️ Tecnologías Utilizadas
 - **Backend**: Laravel 12 (PHP 8.2+), REST API, autenticación con Laravel Sanctum (tokens)
-- **Base de Datos**: PostgreSQL (Supabase) en producción; SQLite o MySQL en local
+- **Base de Datos**: SQLite (en la demo y por defecto en local); también funciona con MySQL o PostgreSQL
 - **Frontend**: React 19, Vite, React Router Dom 7, Axios
 - **Estilos**: Tailwind CSS, CSS3 y Framer Motion para animaciones
-- **Despliegue**: Render (frontend estático y API con Docker) y Supabase (base de datos)
+- **Despliegue**: Render (frontend estático y API con Docker)
 - **Control de versiones**: Git
 
 ## 📦 Requisitos Previos
@@ -53,7 +52,7 @@ forma-t/
 ```
 
 ## 🗄️ Base de Datos
-La aplicación utiliza PostgreSQL (alojado en Supabase) con las siguientes tablas principales:
+Las migraciones de Laravel crean las siguientes tablas principales (en SQLite, MySQL o PostgreSQL):
 
 - **users**: Gestión de usuarios (clave primaria `user_id`)
 - **courses**: Catálogo de cursos (clave primaria `course_id`)
@@ -106,8 +105,8 @@ php artisan test
 ```
 
 ## ☁️ Despliegue
-- **Base de datos — Supabase**: proyecto de Supabase con PostgreSQL. Laravel se conecta mediante el *Session pooler* (compatible con IPv4) usando la variable `DB_URL`. Las migraciones activan Row Level Security en todas las tablas, de modo que la API REST automática de Supabase no da acceso a los datos: solo se accede a través de la API de Laravel.
-- **API — Render (Docker)**: al arrancar, el contenedor ejecuta las migraciones y el seeder (que solo inserta los datos de ejemplo si la base de datos está vacía).
+- **API — Render (Docker)**: la base de datos es un archivo SQLite dentro del contenedor. Al arrancar, el contenedor lo crea, ejecuta las migraciones y el seeder con los datos de ejemplo. El disco del plan gratuito no es persistente: cuando la API se duerme o se vuelve a desplegar, la base de datos se recrea, así que la demo siempre empieza limpia.
+- **Otra base de datos**: para conservar los datos, basta con `DB_CONNECTION=pgsql` y `DB_URL` con la cadena de conexión de un PostgreSQL externo. Si es Supabase, una migración activa Row Level Security en todas las tablas para que su API REST automática no dé acceso a los datos.
 - **Frontend — Render (sitio estático)**: build de Vite con `VITE_API_URL` apuntando a la API.
 
 Ambos servicios de Render están definidos en [`render.yaml`](render.yaml) (Render > New > Blueprint). Variables que hay que rellenar en el panel:
@@ -115,7 +114,6 @@ Ambos servicios de Render están definidos en [`render.yaml`](render.yaml) (Rend
 | Servicio | Variable | Valor |
 |---|---|---|
 | `forma-t-api` | `APP_KEY` | Resultado de `php artisan key:generate --show` |
-| `forma-t-api` | `DB_URL` | Cadena de conexión del *Session pooler* de Supabase |
 
 **Desarrollado por**: Estefanía Canales
 **Fecha**: 30/07/2026

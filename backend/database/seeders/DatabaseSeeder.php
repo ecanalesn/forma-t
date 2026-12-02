@@ -17,8 +17,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // La base de datos (Supabase) persiste entre despliegues y el seeder
-        // se ejecuta en cada arranque del contenedor: solo se siembra si está vacía
+        // El seeder se ejecuta en cada arranque del contenedor: solo se siembra
+        // si la base de datos está vacía (con SQLite en Render lo está siempre al arrancar)
         if (User::exists()) {
             return;
         }

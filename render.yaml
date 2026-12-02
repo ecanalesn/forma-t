@@ -1,5 +1,7 @@
 # Blueprint de Render: API Laravel (Docker) + frontend React (sitio estático).
-# La base de datos es PostgreSQL en Supabase (no se crea aquí).
+# La base de datos es SQLite dentro del contenedor de la API: no hace falta ningún
+# servicio externo. El disco del plan gratuito no es persistente, así que la base de
+# datos se recrea con los datos de ejemplo en cada arranque (la demo siempre está limpia).
 #
 # Si Render asigna a algún servicio una URL distinta a la indicada abajo,
 # actualizar FRONTEND_URL (API) y VITE_API_URL (frontend) en el panel.
@@ -28,11 +30,7 @@ services:
       - key: LOG_CHANNEL
         value: stderr
       - key: DB_CONNECTION
-        value: pgsql
-      - key: DB_URL
-        sync: false # cadena del "Session pooler" de Supabase
-      - key: DB_SSLMODE
-        value: require
+        value: sqlite
 
   # ── Frontend: React + Vite ─────────────────────────────────────────────
   - type: web
